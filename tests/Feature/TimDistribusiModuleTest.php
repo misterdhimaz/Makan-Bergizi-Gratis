@@ -26,7 +26,7 @@ class TimDistribusiModuleTest extends TestCase
     {
         parent::setUp();
         $this->seed(DatabaseSeeder::class);
-        $this->distribusi = User::where('username', 'fajar.nugroho')->firstOrFail();
+        $this->distribusi = User::where('username', 'distribusi@selayur.com')->firstOrFail();
     }
 
     public function test_role_access_and_boundaries(): void
@@ -79,15 +79,17 @@ class TimDistribusiModuleTest extends TestCase
         $this->assertSame(2, $metrics['titik_terkonfirmasi']);
         $this->assertSame(-2, $metrics['selisih_terkonfirmasi']);
 
-        // Transisi Berangkat -> Tiba dengan bukti JPG valid
-        $file = UploadedFile::fake()->image('bukti-serah.jpg', 400, 400);
+        // Transisi Berangkat -> Terkirim (Tiba) dengan bukti Surat Jalan & BAST wajib
+        $suratJalan = UploadedFile::fake()->image('surat-jalan.jpg', 400, 400);
+        $bast = UploadedFile::fake()->create('bast.pdf', 300, 'application/pdf');
         $this->actingAs($this->distribusi)
             ->post(route('distribusi.pengiriman.update', $sd132), [
                 'status' => DeliveryStatus::TIBA->value,
                 'portions' => 244,
                 'nama_penerima_serah' => 'Siti Aminah',
                 'event_time' => '2026-11-26 08:50',
-                'document' => $file,
+                'surat_jalan_document' => $suratJalan,
+                'bast_document' => $bast,
             ])
             ->assertRedirect(route('distribusi.pengiriman.index'));
 
@@ -95,13 +97,30 @@ class TimDistribusiModuleTest extends TestCase
         $this->assertSame(DeliveryStatus::TIBA, $sd132->status);
         $this->assertSame('Siti Aminah', $sd132->nama_penerima_serah);
 
-        $doc = DeliveryDocument::where('delivery_route_id', $sd132->id)->firstOrFail();
-        Storage::disk('local')->assertExists($doc->path);
+        $docs = DeliveryDocument::where('delivery_route_id', $sd132->id)->get();
+        $this->assertCount(2, $docs);
+        $this->assertSame(
+            [DeliveryDocument::TYPE_BAST, DeliveryDocument::TYPE_SURAT_JALAN],
+            $docs->pluck('document_type')->sort()->values()->all()
+        );
+        foreach ($docs as $doc) {
+            Storage::disk('local')->assertExists($doc->path);
+        }
+
+        // Cetak Surat Jalan PDF oleh Aslap & Tim Distribusi berhasil; Akuntan ditolak
+        $aslap = User::where('role', UserRole::ASISTEN_LAPANGAN->value)->where('is_active', true)->firstOrFail();
+        $this->actingAs($aslap)->get(route('distribusi.surat-jalan.pdf', $sd132))
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+        $this->actingAs($this->distribusi)->get(route('distribusi.surat-jalan.pdf', $sd132))
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
 
         // Unduh oleh role berhak berhasil; role tidak berhak ditolak 403
-        $this->actingAs($this->distribusi)->get(route('distribusi.dokumen.download', $doc))->assertOk();
+        $this->actingAs($this->distribusi)->get(route('distribusi.dokumen.download', $docs->first()))->assertOk();
         $akuntan = User::where('role', UserRole::AKUNTAN->value)->where('is_active', true)->firstOrFail();
-        $this->actingAs($akuntan)->get(route('distribusi.dokumen.download', $doc))->assertForbidden();
+        $this->actingAs($akuntan)->get(route('distribusi.dokumen.download', $docs->first()))->assertForbidden();
+        $this->actingAs($akuntan)->get(route('distribusi.surat-jalan.pdf', $sd132))->assertForbidden();
     }
 
     public function test_invalid_transitions_and_validation_rules(): void
@@ -116,6 +135,8 @@ class TimDistribusiModuleTest extends TestCase
                 'status' => DeliveryStatus::TIBA->value,
                 'portions' => 244,
                 'nama_penerima_serah' => 'Siti Aminah',
+                'surat_jalan_document' => UploadedFile::fake()->image('sj.jpg', 200, 200),
+                'bast_document' => UploadedFile::fake()->image('bast.jpg', 200, 200),
             ])
             ->assertSessionHasErrors('status');
 
@@ -135,15 +156,15 @@ class TimDistribusiModuleTest extends TestCase
             ])
             ->assertSessionHasErrors('portions');
 
-        // File > 2 MB atau MIME salah ditolak
-        $bigFile = UploadedFile::fake()->create('besar.pdf', 2500, 'application/pdf');
+        // Dokumen dilarang diunggah sebelum berangkat (Disiapkan -> Berangkat)
+        $prematureFile = UploadedFile::fake()->image('surat-jalan.jpg', 400, 400);
         $this->actingAs($this->distribusi)
             ->post(route('distribusi.pengiriman.update', $sd132), [
                 'status' => DeliveryStatus::BERANGKAT->value,
                 'portions' => 244,
-                'document' => $bigFile,
+                'surat_jalan_document' => $prematureFile,
             ])
-            ->assertSessionHasErrors('document');
+            ->assertSessionHasErrors('surat_jalan_document');
 
         // Mundur Tiba -> Berangkat ditolak
         $melati = DeliveryRoute::where('waybill_number', 'DST-20261126-03')->firstOrFail();
@@ -154,7 +175,7 @@ class TimDistribusiModuleTest extends TestCase
             ])
             ->assertSessionHasErrors('status');
 
-        // Nama penerima wajib saat Tiba
+        // Nama penerima & bukti Surat Jalan + BAST wajib saat Terkirim (Tiba)
         $sd130 = DeliveryRoute::where('waybill_number', 'DST-20261126-05')->firstOrFail();
         $this->actingAs($this->distribusi)
             ->post(route('distribusi.pengiriman.update', $sd130), [
@@ -162,7 +183,19 @@ class TimDistribusiModuleTest extends TestCase
                 'portions' => 220,
                 'nama_penerima_serah' => '',
             ])
-            ->assertSessionHasErrors('nama_penerima_serah');
+            ->assertSessionHasErrors(['nama_penerima_serah', 'surat_jalan_document', 'bast_document']);
+
+        // File > 2 MB saat Terkirim ditolak
+        $bigFile = UploadedFile::fake()->create('besar.pdf', 2500, 'application/pdf');
+        $this->actingAs($this->distribusi)
+            ->post(route('distribusi.pengiriman.update', $sd130), [
+                'status' => DeliveryStatus::TIBA->value,
+                'portions' => 220,
+                'nama_penerima_serah' => 'Budi',
+                'surat_jalan_document' => $bigFile,
+                'bast_document' => UploadedFile::fake()->image('bast.jpg', 200, 200),
+            ])
+            ->assertSessionHasErrors('surat_jalan_document');
     }
 
     public function test_riwayat_and_kendala_page(): void

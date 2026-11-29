@@ -25,7 +25,7 @@ class KepalaDapurModuleTest extends TestCase
     {
         parent::setUp();
         $this->seed(DatabaseSeeder::class);
-        $this->kepalaDapur = User::where('username', 'hendra.wijaya')->firstOrFail();
+        $this->kepalaDapur = User::where('username', 'kepaladapur@selayur.com')->firstOrFail();
     }
 
     public function test_role_access_and_guest_redirect(): void
@@ -44,7 +44,7 @@ class KepalaDapurModuleTest extends TestCase
         $this->actingAs($this->kepalaDapur)
             ->get(route('kepala-dapur.dashboard'))
             ->assertOk()
-            ->assertSee('Hendra Wijaya', false)
+            ->assertSee('Kepala Dapur', false)
             ->assertSee('0 menu · 1 koreksi menunggu', false)
             ->assertSee('1 temuan terbuka', false)
             ->assertSee('2/7 terkonfirmasi diterima', false)

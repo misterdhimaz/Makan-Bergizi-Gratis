@@ -2,14 +2,18 @@
 
 namespace App\Http\Controllers\Distribusi;
 
+use App\Enums\MenuStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Distribusi\UpdateDeliveryStatusRequest;
+use App\Models\DailyMenu;
 use App\Models\DeliveryDocument;
 use App\Models\DeliveryRoute;
 use App\Policies\TimDistribusiPolicy;
 use App\Services\TimDistribusiService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -47,7 +51,11 @@ class PengirimanController extends Controller
             recipientName: $request->input('nama_penerima_serah'),
             eventTime: $eventTime,
             fieldNotes: $request->input('catatan_lapangan'),
-            document: $request->file('document'),
+            documents: [
+                DeliveryDocument::TYPE_SURAT_JALAN => $request->file('surat_jalan_document'),
+                DeliveryDocument::TYPE_BAST => $request->file('bast_document'),
+                DeliveryDocument::TYPE_BERITA_ACARA_KEJADIAN => $request->file('incident_document'),
+            ],
         );
 
         return redirect()
@@ -55,8 +63,30 @@ class PengirimanController extends Controller
             ->with('success', 'Status pengiriman & serah terima berhasil diperbarui.');
     }
 
+    public function printWaybill(DeliveryRoute $route, TimDistribusiPolicy $policy): Response
+    {
+        if (! $policy->printWaybill(auth()->user())) {
+            abort(403, 'Anda tidak memiliki izin mencetak Surat Jalan.');
+        }
+
+        $route->loadMissing('location');
+        $menu = DailyMenu::query()
+            ->whereDate('operational_date', $route->operational_date)
+            ->where('status', MenuStatus::DISETUJUI->value)
+            ->first();
+
+        $pdf = Pdf::loadView('pdf.surat-jalan-bast', [
+            'route' => $route,
+            'menu' => $menu,
+        ])->setPaper('a4', 'portrait');
+
+        return $pdf->download('surat-jalan-'.$route->waybill_number.'.pdf');
+    }
+
     public function downloadDocument(DeliveryDocument $document, TimDistribusiPolicy $policy): StreamedResponse
     {
+        $document->loadMissing('deliveryRoute');
+
         if (! $policy->downloadDocument(auth()->user(), $document)) {
             abort(403, 'Anda tidak memiliki izin mengunduh berkas ini.');
         }

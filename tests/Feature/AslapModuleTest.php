@@ -23,7 +23,7 @@ class AslapModuleTest extends TestCase
     {
         parent::setUp();
         $this->seed(DatabaseSeeder::class);
-        $this->aslap = User::where('username', 'bima.santoso')->firstOrFail();
+        $this->aslap = User::where('username', 'aslap@selayur.com')->firstOrFail();
     }
 
     public function test_role_access_and_boundaries(): void
@@ -50,7 +50,7 @@ class AslapModuleTest extends TestCase
         $this->actingAs($this->aslap)
             ->get(route('aslap.dashboard'))
             ->assertOk()
-            ->assertSee('Bima Santoso', false)
+            ->assertSee('Asisten Lapangan', false)
             ->assertSee('0 / 6', false)
             ->assertSee('7 rute', false)
             ->assertSee('2 / 7', false);

@@ -52,7 +52,7 @@ $app->make(Illuminate\\Contracts\\Console\\Kernel::class)->bootstrap();
 $adminPw = getenv('E2E_ADMIN_PASSWORD');
 $tempPw = getenv('E2E_TEMP_PASSWORD');
 
-$admin = App\\Models\\User::where('username', 'arief.mahendra')->firstOrFail();
+$admin = App\\Models\\User::where('username', 'admin@selayur.com')->firstOrFail();
 $admin->forceFill([
     'password' => Illuminate\\Support\\Facades\\Hash::make($adminPw),
     'must_change_password' => false,
@@ -60,7 +60,7 @@ $admin->forceFill([
     'locked_until' => null,
 ])->saveQuietly();
 
-$firstLogin = App\\Models\\User::where('username', 'nadia.putri')->firstOrFail();
+$firstLogin = App\\Models\\User::where('username', 'ahligizi@selayur.com')->firstOrFail();
 $firstLogin->forceFill([
     'password' => Illuminate\\Support\\Facades\\Hash::make($tempPw),
     'must_change_password' => true,

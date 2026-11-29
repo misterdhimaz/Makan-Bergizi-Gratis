@@ -24,7 +24,7 @@ class StageTwoAdminDashboardAndUsersTest extends TestCase
         parent::setUp();
         $this->seed(RekagiziAdminSeeder::class);
 
-        $this->admin = User::where('username', 'arief.mahendra')->firstOrFail();
+        $this->admin = User::where('username', 'admin@selayur.com')->firstOrFail();
         $this->admin->forceFill([
             'password' => Hash::make('AmanAdmin2026'),
             'must_change_password' => false,
@@ -54,15 +54,15 @@ class StageTwoAdminDashboardAndUsersTest extends TestCase
         $elapsedMs = (microtime(true) - $started) * 1000;
 
         $response->assertOk();
-        $response->assertSee('Selamat pagi, Arief', false);
+        $response->assertSee('Selamat pagi, Administrator', false);
         $response->assertSee('1.170', false);
         $response->assertSee('318', false);
         $response->assertSee('850', false);
         $response->assertSee('-2', false);
         $response->assertSee('4 titik', false);
         $response->assertSee('5 / 7', false);
-        $response->assertSee('15', false);
-        $response->assertSee('2 dinonaktifkan', false);
+        $response->assertSee('13', false);
+        $response->assertSee('0 dinonaktifkan', false);
         $response->assertSee('Akun aktif', false);
         $response->assertSee('Ringkasan operasional hari ini', false);
         $response->assertDontSee('password', false);
@@ -93,8 +93,8 @@ class StageTwoAdminDashboardAndUsersTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Matriks hak akses', false);
-        $response->assertSee('Arief Mahendra', false);
-        $response->assertSee('Agus Prasetyo', false);
+        $response->assertSee('Administrator Sistem', false);
+        $response->assertSee('PIC Pesantren Al-Falah Palembang', false);
         $response->assertDontSee('>Hapus</', false);
         $response->assertDontSee('route(\'admin.users.destroy\')', false);
     }
@@ -132,14 +132,14 @@ class StageTwoAdminDashboardAndUsersTest extends TestCase
 
     public function test_cannot_assign_second_active_guru_pic_to_same_location(): void
     {
-        $sd130 = Location::where('name', 'SD Negeri 130 Palembang')->firstOrFail();
+        $pesantren = Location::where('name', 'Pesantren Al-Falah Palembang')->firstOrFail();
 
         $response = $this->actingAs($this->admin)->post(route('admin.users.store'), [
             'name' => 'PIC Ganda',
             'username' => 'pic.ganda',
             'email' => 'pic.ganda@mbg-selayur1.id',
             'role' => UserRole::GURU_PIC->value,
-            'location_id' => $sd130->id,
+            'location_id' => $pesantren->id,
         ]);
 
         $response->assertSessionHasErrors('location_id');
@@ -148,7 +148,7 @@ class StageTwoAdminDashboardAndUsersTest extends TestCase
 
     public function test_deactivate_and_activate_write_specific_audit_actions(): void
     {
-        $target = User::where('username', 'nadia.putri')->firstOrFail();
+        $target = User::where('username', 'ahligizi@selayur.com')->firstOrFail();
 
         $this->actingAs($this->admin)
             ->patch(route('admin.users.deactivate', $target), ['reason' => 'Mutasi sementara'])
@@ -158,7 +158,7 @@ class StageTwoAdminDashboardAndUsersTest extends TestCase
         $this->assertFalse($target->is_active);
         $this->assertDatabaseHas('audit_logs', [
             'action' => 'nonaktifkan',
-            'target' => 'nadia.putri',
+            'target' => 'ahligizi@selayur.com',
         ]);
 
         $this->actingAs($this->admin)
@@ -169,7 +169,7 @@ class StageTwoAdminDashboardAndUsersTest extends TestCase
         $this->assertTrue($target->is_active);
         $this->assertDatabaseHas('audit_logs', [
             'action' => 'aktifkan',
-            'target' => 'nadia.putri',
+            'target' => 'ahligizi@selayur.com',
         ]);
     }
 
@@ -185,7 +185,7 @@ class StageTwoAdminDashboardAndUsersTest extends TestCase
 
     public function test_reset_password_records_audit_without_storing_secret(): void
     {
-        $target = User::where('username', 'rizky.pratama')->firstOrFail();
+        $target = User::where('username', 'akuntan@selayur.com')->firstOrFail();
 
         $response = $this->actingAs($this->admin)
             ->post(route('admin.users.reset-password', $target), [
@@ -198,7 +198,7 @@ class StageTwoAdminDashboardAndUsersTest extends TestCase
         $target->refresh();
         $this->assertTrue($target->must_change_password);
 
-        $log = AuditLog::where('action', 'reset_sandi')->where('target', 'rizky.pratama')->latest('id')->first();
+        $log = AuditLog::where('action', 'reset_sandi')->where('target', 'akuntan@selayur.com')->latest('id')->first();
         $this->assertNotNull($log);
         $this->assertArrayNotHasKey('password', $log->new_values ?? []);
         $this->assertArrayNotHasKey('password', $log->old_values ?? []);
@@ -216,13 +216,13 @@ class StageTwoAdminDashboardAndUsersTest extends TestCase
 
     public function test_update_user_writes_audit_log(): void
     {
-        $target = User::where('username', 'bima.santoso')->firstOrFail();
+        $target = User::where('username', 'aslap@selayur.com')->firstOrFail();
         $before = AuditLog::count();
 
         $this->actingAs($this->admin)
             ->put(route('admin.users.update', $target), [
                 'name' => 'Bima Santoso Updated',
-                'username' => 'bima.santoso',
+                'username' => 'aslap@selayur.com',
                 'email' => $target->email,
                 'role' => UserRole::ASISTEN_LAPANGAN->value,
             ])
@@ -232,7 +232,7 @@ class StageTwoAdminDashboardAndUsersTest extends TestCase
         $this->assertGreaterThan($before, AuditLog::count());
         $this->assertDatabaseHas('audit_logs', [
             'action' => 'ubah',
-            'target' => 'bima.santoso',
+            'target' => 'aslap@selayur.com',
             'module' => 'Pengguna & Peran',
         ]);
     }

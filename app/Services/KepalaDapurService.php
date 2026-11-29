@@ -173,7 +173,7 @@ class KepalaDapurService
 
         $openObstacles = ProductionObstacle::query()
             ->where('status', 'terbuka')
-            ->orderByDesc('obstacle_date')
+            ->orderByDesc('operational_date')
             ->get();
 
         return [

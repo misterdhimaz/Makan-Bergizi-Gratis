@@ -80,6 +80,14 @@
         >
             @csrf
 
+            {{-- Gate Bukti Pengiriman --}}
+            @if(! ($hasDeliveryProof ?? false))
+                <div class="p-md rounded-md bg-alert-soft text-on-alert-soft flex items-center gap-sm">
+                    <span class="material-symbols-outlined text-card-title shrink-0" aria-hidden="true">info</span>
+                    <span class="font-body text-label-sm">Menunggu Tim Distribusi menandai status <strong>Terkirim</strong> dan mengunggah bukti Surat Jalan &amp; BAST sebelum verifikasi akhir dapat disimpan.</span>
+                </div>
+            @endif
+
             {{-- Section 1: Konfirmasi Penerimaan --}}
             <div class="flex flex-col gap-md">
                 <div class="flex flex-wrap items-center justify-between gap-sm pb-sm border-b border-border-soft">
@@ -151,12 +159,12 @@
                     </label>
 
                     <label class="flex flex-col gap-xs">
-                        <span class="font-body text-label-sm text-ink">Catatan penerimaan</span>
+                        <span class="font-body text-label-sm text-ink">Catatan penerimaan / kendala</span>
                         <input
                             type="text"
                             name="notes"
                             value="{{ $notes }}"
-                            placeholder="Catatan kondisi pengiriman atau jumlah porsi..."
+                            placeholder="Wajib diisi jika ada selisih porsi atau ketidaksesuaian..."
                             class="w-full min-h-[44px] rounded-md border border-border-soft bg-surface px-md py-sm font-body text-body-md text-ink"
                         >
                     </label>
@@ -215,7 +223,8 @@
                     Laporkan Keluhan
                 </a>
                 <button id="submit-konfirmasi-btn" type="submit"
-                        class="min-h-[44px] inline-flex items-center justify-center px-xl py-sm rounded-full bg-obsidian text-on-obsidian font-body text-label-sm hover:opacity-90 cursor-pointer">
+                        @disabled(! ($hasDeliveryProof ?? false))
+                        class="min-h-[44px] inline-flex items-center justify-center px-xl py-sm rounded-full bg-obsidian text-on-obsidian font-body text-label-sm {{ ($hasDeliveryProof ?? false) ? 'hover:opacity-90 cursor-pointer' : 'opacity-50 cursor-not-allowed' }}">
                     Simpan Konfirmasi &amp; Organoleptik
                 </button>
             </div>
@@ -227,6 +236,24 @@
                 <span class="font-body text-card-title text-on-lime">Ringkasan Pengiriman</span>
                 <span class="font-display text-kpi text-on-lime tabular-nums">{{ $dispatched }} porsi</span>
                 <span class="font-body text-micro text-on-lime">{{ $waybill }} · Pengantar: {{ $courierName }} · Armada {{ $vehiclePlate }}</span>
+            </div>
+
+            <div class="bg-surface rounded-xl p-xl border border-border-soft flex flex-col gap-md">
+                <h2 class="font-display text-section-title text-ink">Bukti Dokumen Pengiriman</h2>
+                @if($route && $route->documents->isNotEmpty())
+                    <ul class="flex flex-col gap-sm">
+                        @foreach($route->documents as $doc)
+                            <li>
+                                <a href="{{ route('distribusi.dokumen.download', $doc) }}" class="min-h-[44px] px-md py-sm rounded-lg bg-surface-subtle border border-border-soft flex items-center gap-sm font-body text-label-sm text-ink hover:bg-surface-muted">
+                                    <span class="material-symbols-outlined text-card-title shrink-0" aria-hidden="true">attach_file</span>
+                                    <span class="truncate">{{ $doc->typeLabel() }}</span>
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                @else
+                    <p class="font-body text-micro text-ink-muted">Belum ada bukti Surat Jalan atau BAST yang diunggah Tim Distribusi.</p>
+                @endif
             </div>
 
             <div class="bg-surface rounded-xl p-xl border border-border-soft flex flex-col gap-md">

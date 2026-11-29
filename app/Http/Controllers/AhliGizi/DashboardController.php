@@ -126,7 +126,7 @@ class DashboardController extends Controller
 
         $history = is_array($dailyMenu->status_history_json) ? $dailyMenu->status_history_json : [];
         array_unshift($history, [
-            'title' => 'Pengajuan Revisi · Ahli Gizi ('.($actor?->name ?? 'Nadia Putri').')',
+            'title' => 'Pengajuan Revisi · Ahli Gizi ('.($actor?->name ?? 'Ahli Gizi').')',
             'note' => $validated['reason'],
             'at' => now('Asia/Jakarta')->format('d M Y · H:i').' WIB',
             'tone' => 'alert',

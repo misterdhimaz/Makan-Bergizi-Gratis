@@ -43,7 +43,7 @@ class AhliGiziModuleTest extends TestCase
             ->get(route('ahli-gizi.dashboard'))
             ->assertOk()
             ->assertSee('Selamat', false)
-            ->assertSee('Nadia', false)
+            ->assertSee('Ahli Gizi', false)
             ->assertSee('Beras -1 kg · Tahu -2 potong', false)
             ->assertSee('tumis buncis tumpah pada 4 ompreng saat pengantaran pagi', false)
             ->assertDontSee('HACCP', false)
@@ -201,7 +201,7 @@ class AhliGiziModuleTest extends TestCase
             ->assertOk()
             ->assertSee('Keamanan Pangan', false)
             ->assertSee('13:00 WIB', false)
-            ->assertSee('Hendra Wijaya', false)
+            ->assertSee('Kepala Dapur', false)
             ->assertDontSee('HACCP', false);
 
         $today = now('Asia/Jakarta')->toDateString();

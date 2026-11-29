@@ -47,9 +47,9 @@ class StageZeroAdminFoundationTest extends TestCase
         $this->assertSame(-2, $dashboard['selisih_terkonfirmasi']);
         $this->assertSame(4, $dashboard['jumlah_titik_belum_dikonfirmasi']);
 
-        $this->assertSame(15, $dashboard['akun_aktif']);
-        $this->assertSame(2, $dashboard['akun_nonaktif']);
-        $this->assertSame(17, $dashboard['akun_total']);
+        $this->assertSame(13, $dashboard['akun_aktif']);
+        $this->assertSame(0, $dashboard['akun_nonaktif']);
+        $this->assertSame(13, $dashboard['akun_total']);
         $this->assertSame(3, $dashboard['login_gagal_24_jam']);
 
         $completeness = app(DataMasterCompletenessService::class)->evaluate();
@@ -66,9 +66,9 @@ class StageZeroAdminFoundationTest extends TestCase
 
         $this->assertSame(187, AuditLog::count());
 
-        $sd130 = Location::where('name', 'SD Negeri 130 Palembang')->firstOrFail();
-        $this->assertSame('Agus Prasetyo', $sd130->activeGuruPic?->name);
-        $this->assertSame(1, User::where('location_id', $sd130->id)->where('role', UserRole::GURU_PIC->value)->where('is_active', true)->count());
+        $pesantren = Location::where('name', 'Pesantren Al-Falah Palembang')->firstOrFail();
+        $this->assertSame('PIC Pesantren Al-Falah Palembang', $pesantren->activeGuruPic?->name);
+        $this->assertSame(1, User::where('location_id', $pesantren->id)->where('role', UserRole::GURU_PIC->value)->where('is_active', true)->count());
     }
 
     public function test_audit_log_is_immutable_and_never_stores_password_or_hash(): void

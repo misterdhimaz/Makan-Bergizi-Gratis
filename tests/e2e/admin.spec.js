@@ -12,7 +12,7 @@ const getE2eDb = () => process.env.E2E_DB_DATABASE || 'mbg_e2e';
 
 async function loginAsAdmin(page) {
     await page.goto('/login');
-    await page.fill('input[name="username"]', 'arief.mahendra');
+    await page.fill('input[name="username"]', 'admin@selayur.com');
     await page.fill('input[name="password"]', getAdminPassword());
     await page.click('button[type="submit"]');
     await page.waitForURL('**/admin/dashboard');
@@ -82,7 +82,7 @@ test.describe('REKAGIZI Admin E2E (Isolated mbg_e2e)', () => {
     test('1. Autentikasi: gagal masuk, akun nonaktif, lupa sandi, wajib ganti sandi, sesi berakhir', async ({ page }) => {
         // Gagal masuk
         await page.goto('/login');
-        await page.fill('input[name="username"]', 'arief.mahendra');
+        await page.fill('input[name="username"]', 'admin@selayur.com');
         await page.fill('input[name="password"]', 'SandiSalah123');
         await page.click('button[type="submit"]');
         await expect(page.locator('body')).toContainText('Username atau kata sandi salah');
@@ -97,15 +97,15 @@ test.describe('REKAGIZI Admin E2E (Isolated mbg_e2e)', () => {
         await page.getByRole('button', { name: 'Lupa kata sandi?' }).click();
         const forgotPanel = page.locator('[role="dialog"]', { hasText: 'Reset Kata Sandi' });
         await expect(forgotPanel).toBeVisible();
-        await forgotPanel.locator('input[name="identifier"]').fill('arief.mahendra');
+        await forgotPanel.locator('input[name="identifier"]').fill('admin@selayur.com');
         await forgotPanel.locator('select[name="reason"]').selectOption('Lupa kata sandi');
         await forgotPanel.getByRole('button', { name: /Kirim/i }).click();
         await page.waitForLoadState('networkidle');
         await expect(page.locator('body')).toContainText('Permintaan');
 
-        // Ganti kata sandi wajib login pertama (nadia.putri)
+        // Ganti kata sandi wajib login pertama (ahligizi@selayur.com)
         await page.goto('/login');
-        await page.fill('input[name="username"]', 'nadia.putri');
+        await page.fill('input[name="username"]', 'ahligizi@selayur.com');
         await page.fill('input[name="password"]', getTempPassword());
         await page.click('button[type="submit"]');
         await page.waitForURL('**/ganti-sandi');
@@ -116,7 +116,7 @@ test.describe('REKAGIZI Admin E2E (Isolated mbg_e2e)', () => {
         await page.waitForURL('**/ahli-gizi/dashboard');
         await expect(page.locator('header')).toContainText('Nadia');
 
-        // Logout nadia.putri lalu uji sesi berakhir sebagai admin
+        // Logout ahligizi@selayur.com lalu uji sesi berakhir sebagai admin
         await page.locator('aside form[action$="/logout"] button[type="submit"]').first().click();
         await page.waitForURL('**/login');
 
@@ -274,7 +274,7 @@ test.describe('REKAGIZI Admin E2E (Isolated mbg_e2e)', () => {
 
         // /admin/pengguna mobile cards + bottom sheet
         await page.goto('/admin/pengguna');
-        const mobileUserCard = page.locator('article').filter({ hasText: 'arief.mahendra' }).first();
+        const mobileUserCard = page.locator('article').filter({ hasText: 'admin@selayur.com' }).first();
         await mobileUserCard.getByRole('button', { name: 'Ubah' }).click();
         await expect(page.locator('[role="dialog"]', { hasText: 'Tambah / Ubah Pengguna' })).toBeVisible();
         await page.locator('[role="dialog"]').getByRole('button', { name: 'Batal' }).click();

@@ -32,9 +32,9 @@ class PondasiCanonicalTest extends TestCase
 
     public function test_seed_canonical_counts_match_specification(): void
     {
-        $this->assertSame(17, User::count());
-        $this->assertSame(15, User::where('is_active', true)->count());
-        $this->assertSame(2, User::where('is_active', false)->count());
+        $this->assertSame(13, User::count());
+        $this->assertSame(13, User::where('is_active', true)->count());
+        $this->assertSame(0, User::where('is_active', false)->count());
 
         $this->assertSame(7, Location::where('is_active', true)->count());
         $this->assertSame(1414, (int) Location::where('is_active', true)->sum('target_portions'));
@@ -80,7 +80,7 @@ class PondasiCanonicalTest extends TestCase
     public function test_menu_workflow_valid_and_invalid_transitions(): void
     {
         $workflow = app(MenuWorkflow::class);
-        $hendra = User::where('username', 'hendra.wijaya')->firstOrFail();
+        $hendra = User::where('username', 'kepaladapur@selayur.com')->firstOrFail();
         $menu28 = DailyMenu::whereDate('operational_date', '2026-11-28')->firstOrFail();
 
         // Tidak boleh disetujui sebelum lolos_pagu

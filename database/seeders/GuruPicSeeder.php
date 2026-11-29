@@ -30,16 +30,16 @@ class GuruPicSeeder extends Seeder
                 'target_portions' => 350,
             ]);
 
-            $rina = User::where('username', 'rina.marlina')->first();
+            $rina = User::where('username', 'alfalah@selayur.com')->first();
             if ($rina) {
                 $rina->forceFill([
                     'location_id' => $pesantren->id,
                 ])->saveQuietly();
             }
 
-            $bima = User::where('username', 'bima.santoso')->first();
-            $hendra = User::where('username', 'hendra.wijaya')->first();
-            $dedi = User::where('username', 'dedi.pratama')->first();
+            $bima = User::where('username', 'aslap@selayur.com')->first();
+            $hendra = User::where('username', 'kepaladapur@selayur.com')->first();
+            $dedi = User::where('username', 'distribusi@selayur.com')->first();
             $reporter = $rina ?? User::where('location_id', $pesantren->id)->first();
             $institution = BeneficiaryInstitution::where('name', 'like', '%Al-Falah%')->first()
                 ?? BeneficiaryInstitution::first();

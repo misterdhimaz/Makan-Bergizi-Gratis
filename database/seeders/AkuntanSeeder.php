@@ -29,11 +29,10 @@ class AkuntanSeeder extends Seeder
         AuditLogService::$enabled = false;
 
         try {
-            $nadia = User::where('username', 'nadia.putri')->firstOrFail();
-            $rizky = User::where('username', 'rizky.pratama')->firstOrFail();
-            $hendra = User::where('username', 'hendra.wijaya')->firstOrFail();
-            $dimas = User::where('username', 'dimas.anwar')->first()
-                ?? User::where('username', 'arief.mahendra')->firstOrFail();
+            $nadia = User::where('username', 'ahligizi@selayur.com')->firstOrFail();
+            $rizky = User::where('username', 'akuntan@selayur.com')->firstOrFail();
+            $hendra = User::where('username', 'kepaladapur@selayur.com')->firstOrFail();
+            $dimas = User::where('username', 'admin@selayur.com')->firstOrFail();
 
             $categories = RecipientCategory::query()->get()->keyBy('name');
             $ingredients = Ingredient::query()->pluck('id', 'name');

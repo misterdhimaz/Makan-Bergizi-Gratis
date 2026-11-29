@@ -46,31 +46,34 @@ class CanonicalAlignmentSeeder extends Seeder
         $now = Carbon::parse('2026-11-26 08:50:00', 'Asia/Jakarta');
         $password = Hash::make('password');
 
-        // Hapus guru_pic duplikat non-kanonik agar tepat 7 Guru PIC aktif (1 per lokasi) & total 17 akun
-        User::whereIn('username', [
-            'ahmad.fauzi',
-            'fitria.handayani',
-            'marlina.sari',
-            'suryati.pic',
-            'dewi.sartika',
-        ])->delete();
-
+        // Pastikan tepat 13 akun aktif (1 per role internal + 7 Guru PIC sesuai nama sekolah/posyandu)
         $guruPics = [
-            ['username' => 'rahmi.safitra', 'name' => 'Rahmi Safitra', 'location' => 'Posyandu Mawar Kalidoni', 'last_login_at' => $now->copy()->subHours(2)],
-            ['username' => 'lestari.wulandari', 'name' => 'Lestari Wulandari', 'location' => 'Posyandu Melati Kalidoni', 'last_login_at' => $now->copy()->subHours(3)],
-            ['username' => 'yuni.lestari', 'name' => 'Yuni Lestari', 'location' => 'SD Negeri 129 Palembang', 'last_login_at' => $now->copy()->subHours(1)],
-            ['username' => 'agus.prasetyo', 'name' => 'Agus Prasetyo', 'location' => 'SD Negeri 130 Palembang', 'last_login_at' => $now->copy()->subDay()],
-            ['username' => 'dewi.kartika', 'name' => 'Dewi Kartika', 'location' => 'SD Negeri 131 Palembang', 'last_login_at' => $now->copy()->subDay()],
-            ['username' => 'siti.aminah', 'name' => 'Siti Aminah', 'location' => 'SD Negeri 132 Palembang', 'last_login_at' => null],
-            ['username' => 'rina.marlina', 'name' => 'Rina Marlina', 'location' => 'Pesantren Al-Falah Palembang', 'last_login_at' => $now->copy()->subHours(1)],
+            ['username' => 'posyandu-mawar@selayur.com', 'name' => 'PIC Posyandu Mawar Kalidoni', 'location' => 'Posyandu Mawar Kalidoni', 'last_login_at' => $now->copy()->subHours(2)],
+            ['username' => 'posyandu-melati@selayur.com', 'name' => 'PIC Posyandu Melati Kalidoni', 'location' => 'Posyandu Melati Kalidoni', 'last_login_at' => $now->copy()->subHours(3)],
+            ['username' => 'sdn129@selayur.com', 'name' => 'PIC SD Negeri 129 Palembang', 'location' => 'SD Negeri 129 Palembang', 'last_login_at' => $now->copy()->subHours(1)],
+            ['username' => 'sdn130@selayur.com', 'name' => 'PIC SD Negeri 130 Palembang', 'location' => 'SD Negeri 130 Palembang', 'last_login_at' => $now->copy()->subDay()],
+            ['username' => 'sdn131@selayur.com', 'name' => 'PIC SD Negeri 131 Palembang', 'location' => 'SD Negeri 131 Palembang', 'last_login_at' => $now->copy()->subDay()],
+            ['username' => 'sdn132@selayur.com', 'name' => 'PIC SD Negeri 132 Palembang', 'location' => 'SD Negeri 132 Palembang', 'last_login_at' => null],
+            ['username' => 'alfalah@selayur.com', 'name' => 'PIC Pesantren Al-Falah Palembang', 'location' => 'Pesantren Al-Falah Palembang', 'last_login_at' => $now->copy()->subHours(1)],
         ];
+
+        $canonicalUsernames = array_merge([
+            'admin@selayur.com',
+            'ahligizi@selayur.com',
+            'akuntan@selayur.com',
+            'kepaladapur@selayur.com',
+            'aslap@selayur.com',
+            'distribusi@selayur.com',
+        ], array_column($guruPics, 'username'));
+
+        User::whereNotIn('username', $canonicalUsernames)->delete();
 
         foreach ($guruPics as $pic) {
             User::updateOrCreate(
                 ['username' => $pic['username']],
                 [
                     'name' => $pic['name'],
-                    'email' => $pic['username'].'@mbg-selayur1.id',
+                    'email' => $pic['username'],
                     'password' => $password,
                     'role' => UserRole::GURU_PIC,
                     'location_id' => $locations[$pic['location']]->id ?? null,
@@ -92,10 +95,10 @@ class CanonicalAlignmentSeeder extends Seeder
 
     private function alignDeliveries($locations): void
     {
-        $fajar = User::where('username', 'fajar.nugroho')->first();
-        $rahmi = User::where('username', 'rahmi.safitra')->first();
-        $yuni = User::where('username', 'yuni.lestari')->first();
-        $rina = User::where('username', 'rina.marlina')->first();
+        $fajar = User::where('username', 'distribusi@selayur.com')->first();
+        $rahmi = User::where('username', 'posyandu-mawar@selayur.com')->first();
+        $yuni = User::where('username', 'sdn129@selayur.com')->first();
+        $rina = User::where('username', 'alfalah@selayur.com')->first();
 
         // Bersihkan rute 26 Nov non-kanonik (misal SJ/SS1/* atau #DST-*)
         DeliveryRoute::whereDate('operational_date', '2026-11-26')
@@ -329,11 +332,11 @@ class CanonicalAlignmentSeeder extends Seeder
 
     private function alignComplaints($locations): void
     {
-        $rina = User::where('username', 'rina.marlina')->first();
-        $yuni = User::where('username', 'yuni.lestari')->first();
-        $bima = User::where('username', 'bima.santoso')->first();
-        $hendra = User::where('username', 'hendra.wijaya')->first();
-        $fajar = User::where('username', 'fajar.nugroho')->first();
+        $rina = User::where('username', 'alfalah@selayur.com')->first();
+        $yuni = User::where('username', 'sdn129@selayur.com')->first();
+        $bima = User::where('username', 'aslap@selayur.com')->first();
+        $hendra = User::where('username', 'kepaladapur@selayur.com')->first();
+        $fajar = User::where('username', 'distribusi@selayur.com')->first();
         $institution = BeneficiaryInstitution::first();
 
         if (! $institution) {
@@ -412,9 +415,9 @@ class CanonicalAlignmentSeeder extends Seeder
 
     private function alignDataRevisions($locations): void
     {
-        $nadia = User::where('username', 'nadia.putri')->first();
-        $dewi = User::where('username', 'dewi.kartika')->first();
-        $hendra = User::where('username', 'hendra.wijaya')->first();
+        $nadia = User::where('username', 'ahligizi@selayur.com')->first();
+        $dewi = User::where('username', 'sdn131@selayur.com')->first();
+        $hendra = User::where('username', 'kepaladapur@selayur.com')->first();
         $menu26 = DailyMenu::whereDate('operational_date', '2026-11-26')->first();
         $routeSd131 = DeliveryRoute::where('location_id', $locations['SD Negeri 131 Palembang']->id)->first();
 
@@ -462,8 +465,8 @@ class CanonicalAlignmentSeeder extends Seeder
 
     private function alignFoodSafety(): void
     {
-        $nadia = User::where('username', 'nadia.putri')->first();
-        $hendra = User::where('username', 'hendra.wijaya')->first();
+        $nadia = User::where('username', 'ahligizi@selayur.com')->first();
+        $hendra = User::where('username', 'kepaladapur@selayur.com')->first();
 
         $check26 = FoodSafetyCheck::whereDate('check_date', '2026-11-26')
             ->where('shift', 'pagi')
@@ -505,7 +508,7 @@ class CanonicalAlignmentSeeder extends Seeder
     private function alignMenu27Procurement(): void
     {
         $menu27 = DailyMenu::whereDate('operational_date', '2026-11-27')->first();
-        $nadia = User::where('username', 'nadia.putri')->first();
+        $nadia = User::where('username', 'ahligizi@selayur.com')->first();
 
         if (! $menu27 || ! $nadia) {
             return;

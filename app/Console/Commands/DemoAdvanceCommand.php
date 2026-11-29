@@ -55,7 +55,7 @@ class DemoAdvanceCommand extends Command
             return self::SUCCESS;
         }
 
-        $rizky = User::where('username', 'rizky.pratama')->firstOrFail();
+        $rizky = User::where('username', 'akuntan@selayur.com')->firstOrFail();
         $checkTime = Carbon::parse('2026-11-26 09:10:00', 'Asia/Jakarta');
 
         $check = $menuWorkflow->recordPaguCheck(
@@ -99,7 +99,7 @@ class DemoAdvanceCommand extends Command
             return self::SUCCESS;
         }
 
-        $rina = User::where('username', 'rina.marlina')->firstOrFail();
+        $rina = User::where('username', 'alfalah@selayur.com')->firstOrFail();
         $arrivedAt = Carbon::parse('2026-11-26 08:40:00', 'Asia/Jakarta');
         $confirmedAt = Carbon::parse('2026-11-26 08:45:00', 'Asia/Jakarta');
 

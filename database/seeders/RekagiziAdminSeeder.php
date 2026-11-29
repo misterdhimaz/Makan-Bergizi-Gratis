@@ -138,35 +138,24 @@ class RekagiziAdminSeeder extends Seeder
                 }
             }
 
-            // 3. Akun Pengguna (17 total = 15 aktif + 2 nonaktif, termasuk 2 belum pernah login)
+            // 3. Akun Pengguna (13 total: 1 per role internal + 7 Guru PIC, 1 per lokasi penerima)
             $randomHash = fn (): string => Hash::make(Str::password(16));
 
             $usersData = [
-                // 1 Administrator Sistem (aktif)
-                ['username' => 'arief.mahendra', 'name' => 'Arief Mahendra', 'email' => 'arief.mahendra@mbg-selayur1.id', 'role' => UserRole::ADMIN, 'location' => null, 'is_active' => true, 'last_login_at' => $now->copy()->subHours(2)],
-                // 2 Ahli Gizi (aktif)
-                ['username' => 'nadia.putri', 'name' => 'Nadia Putri', 'email' => 'nadia.putri@mbg-selayur1.id', 'role' => UserRole::AHLI_GIZI, 'location' => null, 'is_active' => true, 'last_login_at' => $now->copy()->subHours(4)],
-                ['username' => 'siti.rahmawati', 'name' => 'Siti Rahmawati', 'email' => 'siti.rahmawati@mbg-selayur1.id', 'role' => UserRole::AHLI_GIZI, 'location' => null, 'is_active' => true, 'last_login_at' => $now->copy()->subDay()],
-                // 1 Akuntan (aktif)
-                ['username' => 'rizky.pratama', 'name' => 'Rizky Pratama', 'email' => 'rizky.pratama@mbg-selayur1.id', 'role' => UserRole::AKUNTAN, 'location' => null, 'is_active' => true, 'last_login_at' => $now->copy()->subHours(3)],
-                // 1 Kepala Dapur (aktif)
-                ['username' => 'hendra.wijaya', 'name' => 'Hendra Wijaya', 'email' => 'hendra.wijaya@mbg-selayur1.id', 'role' => UserRole::KEPALA_DAPUR, 'location' => null, 'is_active' => true, 'last_login_at' => $now->copy()->subHours(3)],
-                // 1 Asisten Lapangan (aktif)
-                ['username' => 'bima.santoso', 'name' => 'Bima Santoso', 'email' => 'bima.santoso@mbg-selayur1.id', 'role' => UserRole::ASISTEN_LAPANGAN, 'location' => null, 'is_active' => true, 'last_login_at' => $now->copy()->subDay()],
-                // 2 Tim Distribusi (aktif)
-                ['username' => 'fajar.nugroho', 'name' => 'Fajar Nugroho', 'email' => 'fajar.nugroho@mbg-selayur1.id', 'role' => UserRole::TIM_DISTRIBUSI, 'location' => null, 'is_active' => true, 'last_login_at' => $now->copy()->subHours(1)],
-                ['username' => 'dedi.kurniawan', 'name' => 'Dedi Kurniawan', 'email' => 'dedi.kurniawan@mbg-selayur1.id', 'role' => UserRole::TIM_DISTRIBUSI, 'location' => null, 'is_active' => true, 'last_login_at' => null],
-                // 7 Guru PIC aktif (1 per lokasi)
-                ['username' => 'fitria.handayani', 'name' => 'Fitria Handayani', 'email' => 'fitria.handayani@mbg-selayur1.id', 'role' => UserRole::GURU_PIC, 'location' => 'Posyandu Mawar Kalidoni', 'is_active' => true, 'last_login_at' => $now->copy()->subHours(2)],
-                ['username' => 'marlina.sari', 'name' => 'Marlina Sari', 'email' => 'marlina.sari@mbg-selayur1.id', 'role' => UserRole::GURU_PIC, 'location' => 'Posyandu Melati Kalidoni', 'is_active' => true, 'last_login_at' => $now->copy()->subHours(5)],
-                ['username' => 'suryati.pic', 'name' => 'Suryati', 'email' => 'suryati@mbg-selayur1.id', 'role' => UserRole::GURU_PIC, 'location' => 'SD Negeri 129 Palembang', 'is_active' => true, 'last_login_at' => $now->copy()->subHours(2)],
-                ['username' => 'agus.prasetyo', 'name' => 'Agus Prasetyo', 'email' => 'agus.prasetyo@mbg-selayur1.id', 'role' => UserRole::GURU_PIC, 'location' => 'SD Negeri 130 Palembang', 'is_active' => true, 'last_login_at' => $now->copy()->subDays(2)],
-                ['username' => 'rina.marlina', 'name' => 'Rina Marlina', 'email' => 'rina.marlina@mbg-selayur1.id', 'role' => UserRole::GURU_PIC, 'location' => 'SD Negeri 131 Palembang', 'is_active' => true, 'last_login_at' => $now->copy()->subDays(1)],
-                ['username' => 'dewi.sartika', 'name' => 'Dewi Sartika', 'email' => 'dewi.sartika@mbg-selayur1.id', 'role' => UserRole::GURU_PIC, 'location' => 'SD Negeri 132 Palembang', 'is_active' => true, 'last_login_at' => null],
-                ['username' => 'ahmad.fauzi', 'name' => 'Ahmad Fauzi', 'email' => 'ahmad.fauzi@mbg-selayur1.id', 'role' => UserRole::GURU_PIC, 'location' => 'Pesantren Al-Falah Palembang', 'is_active' => true, 'last_login_at' => $now->copy()->subHours(6)],
-                // 2 Akun Nonaktif
-                ['username' => 'rina.safitri', 'name' => 'Rina Safitri', 'email' => 'rina.safitri@mbg-selayur1.id', 'role' => UserRole::GURU_PIC, 'location' => 'SD Negeri 130 Palembang', 'is_active' => false, 'last_login_at' => $now->copy()->subDays(7)],
-                ['username' => 'bagus.setiawan', 'name' => 'Bagus Setiawan', 'email' => 'bagus.setiawan@mbg-selayur1.id', 'role' => UserRole::TIM_DISTRIBUSI, 'location' => null, 'is_active' => false, 'last_login_at' => $now->copy()->subDays(14)],
+                ['username' => 'admin@selayur.com', 'name' => 'Administrator Sistem', 'email' => 'admin@selayur.com', 'role' => UserRole::ADMIN, 'location' => null, 'is_active' => true, 'last_login_at' => $now->copy()->subHours(2)],
+                ['username' => 'ahligizi@selayur.com', 'name' => 'Ahli Gizi', 'email' => 'ahligizi@selayur.com', 'role' => UserRole::AHLI_GIZI, 'location' => null, 'is_active' => true, 'last_login_at' => $now->copy()->subHours(4)],
+                ['username' => 'akuntan@selayur.com', 'name' => 'Akuntan', 'email' => 'akuntan@selayur.com', 'role' => UserRole::AKUNTAN, 'location' => null, 'is_active' => true, 'last_login_at' => $now->copy()->subHours(3)],
+                ['username' => 'kepaladapur@selayur.com', 'name' => 'Kepala Dapur', 'email' => 'kepaladapur@selayur.com', 'role' => UserRole::KEPALA_DAPUR, 'location' => null, 'is_active' => true, 'last_login_at' => $now->copy()->subHours(3)],
+                ['username' => 'aslap@selayur.com', 'name' => 'Asisten Lapangan', 'email' => 'aslap@selayur.com', 'role' => UserRole::ASISTEN_LAPANGAN, 'location' => null, 'is_active' => true, 'last_login_at' => $now->copy()->subDay()],
+                ['username' => 'distribusi@selayur.com', 'name' => 'Tim Distribusi', 'email' => 'distribusi@selayur.com', 'role' => UserRole::TIM_DISTRIBUSI, 'location' => null, 'is_active' => true, 'last_login_at' => $now->copy()->subHours(1)],
+                // 7 Guru PIC (1 per sekolah / posyandu)
+                ['username' => 'posyandu-mawar@selayur.com', 'name' => 'PIC Posyandu Mawar Kalidoni', 'email' => 'posyandu-mawar@selayur.com', 'role' => UserRole::GURU_PIC, 'location' => 'Posyandu Mawar Kalidoni', 'is_active' => true, 'last_login_at' => $now->copy()->subHours(2)],
+                ['username' => 'posyandu-melati@selayur.com', 'name' => 'PIC Posyandu Melati Kalidoni', 'email' => 'posyandu-melati@selayur.com', 'role' => UserRole::GURU_PIC, 'location' => 'Posyandu Melati Kalidoni', 'is_active' => true, 'last_login_at' => $now->copy()->subHours(3)],
+                ['username' => 'sdn129@selayur.com', 'name' => 'PIC SD Negeri 129 Palembang', 'email' => 'sdn129@selayur.com', 'role' => UserRole::GURU_PIC, 'location' => 'SD Negeri 129 Palembang', 'is_active' => true, 'last_login_at' => $now->copy()->subHours(1)],
+                ['username' => 'sdn130@selayur.com', 'name' => 'PIC SD Negeri 130 Palembang', 'email' => 'sdn130@selayur.com', 'role' => UserRole::GURU_PIC, 'location' => 'SD Negeri 130 Palembang', 'is_active' => true, 'last_login_at' => $now->copy()->subDay()],
+                ['username' => 'sdn131@selayur.com', 'name' => 'PIC SD Negeri 131 Palembang', 'email' => 'sdn131@selayur.com', 'role' => UserRole::GURU_PIC, 'location' => 'SD Negeri 131 Palembang', 'is_active' => true, 'last_login_at' => $now->copy()->subDay()],
+                ['username' => 'sdn132@selayur.com', 'name' => 'PIC SD Negeri 132 Palembang', 'email' => 'sdn132@selayur.com', 'role' => UserRole::GURU_PIC, 'location' => 'SD Negeri 132 Palembang', 'is_active' => true, 'last_login_at' => null],
+                ['username' => 'alfalah@selayur.com', 'name' => 'PIC Pesantren Al-Falah Palembang', 'email' => 'alfalah@selayur.com', 'role' => UserRole::GURU_PIC, 'location' => 'Pesantren Al-Falah Palembang', 'is_active' => true, 'last_login_at' => $now->copy()->subHours(2)],
             ];
 
             $seededUsers = [];
@@ -190,11 +179,11 @@ class RekagiziAdminSeeder extends Seeder
             }
 
             // 4. Rute Pengiriman Hari Contoh (Relatif terhadap now() -> menghasilkan 1.170 / 318 / 850 / -2 / 4)
-            $courier = $seededUsers['fajar.nugroho'];
+            $courier = $seededUsers['distribusi@selayur.com'];
             $routesData = [
-                ['waybill' => 'SJ/SS1/001', 'location' => 'Posyandu Mawar Kalidoni', 'status' => DeliveryStatus::DITERIMA, 'dispatched' => 60, 'confirmed' => 60, 'confirmer' => 'fitria.handayani'],
+                ['waybill' => 'SJ/SS1/001', 'location' => 'Posyandu Mawar Kalidoni', 'status' => DeliveryStatus::DITERIMA, 'dispatched' => 60, 'confirmed' => 60, 'confirmer' => 'posyandu-mawar@selayur.com'],
                 ['waybill' => 'SJ/SS1/002', 'location' => 'Posyandu Melati Kalidoni', 'status' => DeliveryStatus::TIBA, 'dispatched' => 70, 'confirmed' => null, 'confirmer' => null],
-                ['waybill' => 'SJ/SS1/003', 'location' => 'SD Negeri 129 Palembang', 'status' => DeliveryStatus::DITERIMA, 'dispatched' => 260, 'confirmed' => 258, 'confirmer' => 'suryati.pic'],
+                ['waybill' => 'SJ/SS1/003', 'location' => 'SD Negeri 129 Palembang', 'status' => DeliveryStatus::DITERIMA, 'dispatched' => 260, 'confirmed' => 258, 'confirmer' => 'sdn129@selayur.com'],
                 ['waybill' => 'SJ/SS1/004', 'location' => 'SD Negeri 130 Palembang', 'status' => DeliveryStatus::BERANGKAT, 'dispatched' => 220, 'confirmed' => null, 'confirmer' => null],
                 ['waybill' => 'SJ/SS1/005', 'location' => 'SD Negeri 131 Palembang', 'status' => DeliveryStatus::BERANGKAT, 'dispatched' => 210, 'confirmed' => null, 'confirmer' => null],
                 ['waybill' => 'SJ/SS1/006', 'location' => 'SD Negeri 132 Palembang', 'status' => DeliveryStatus::DISIAPKAN, 'dispatched' => 244, 'confirmed' => null, 'confirmer' => null],
@@ -382,13 +371,13 @@ class RekagiziAdminSeeder extends Seeder
             foreach ($settings as $key => [$val, $group, $desc]) {
                 SystemSetting::updateOrCreate(
                     ['key' => $key],
-                    ['value' => $val, 'group' => $group, 'description' => $desc, 'updated_by' => $seededUsers['arief.mahendra']->id]
+                    ['value' => $val, 'group' => $group, 'description' => $desc, 'updated_by' => $seededUsers['admin@selayur.com']->id]
                 );
             }
 
             // 11. System Backups (data contoh dengan berkas SQL nyata di disk privat)
             if (SystemBackup::count() === 0) {
-                $admin = $seededUsers['arief.mahendra'];
+                $admin = $seededUsers['admin@selayur.com'];
                 Storage::disk('local')->makeDirectory('backups');
 
                 foreach ([
@@ -417,8 +406,8 @@ class RekagiziAdminSeeder extends Seeder
 
             // 12. Audit Logs (187 entri contoh, tanggal relatif terhadap now(), termasuk 3 login_gagal 24 jam + 1 revisi data bulan ini)
             if (AuditLog::count() === 0) {
-                $admin = $seededUsers['arief.mahendra'];
-                $akuntan = $seededUsers['rizky.pratama'];
+                $admin = $seededUsers['admin@selayur.com'];
+                $akuntan = $seededUsers['akuntan@selayur.com'];
                 $logsBatch = [];
 
                 // 3 login gagal dalam 24 jam terakhir
@@ -427,10 +416,10 @@ class RekagiziAdminSeeder extends Seeder
                     $logsBatch[] = [
                         'occurred_at' => $ts,
                         'user_id' => null,
-                        'user_name_snapshot' => 'Percobaan Login (rina.safitri)',
+                        'user_name_snapshot' => 'Percobaan Login (alfalah@selayur.com)',
                         'role' => 'Guru PIC / Sekolah & Posyandu',
                         'action' => 'login_gagal',
-                        'target' => 'rina.safitri',
+                        'target' => 'alfalah@selayur.com',
                         'module' => 'Autentikasi',
                         'ip_address' => '192.168.1.45',
                         'old_values' => null,

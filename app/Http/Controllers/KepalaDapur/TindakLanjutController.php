@@ -41,8 +41,8 @@ class TindakLanjutController extends Controller
             ->get();
 
         $obstacles = ProductionObstacle::query()
-            ->with('recorder')
-            ->orderByDesc('obstacle_date')
+            ->with('reporter')
+            ->orderByDesc('operational_date')
             ->get();
 
         return view('kepala-dapur.tindak-lanjut', [
