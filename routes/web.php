@@ -65,10 +65,10 @@ Route::get('/', function () {
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login.show');
     Route::post('/login', [LoginController::class, 'login'])
-        ->middleware(filled(env('APP_DEMO_DATE')) ? [] : ['throttle:20,1'])
+        ->middleware(filled(config('app.demo_date')) ? [] : ['throttle:20,1'])
         ->name('login.post');
     Route::post('/lupa-sandi', [ForgotPasswordController::class, 'store'])
-        ->middleware(filled(env('APP_DEMO_DATE')) ? [] : ['throttle:10,1'])
+        ->middleware(filled(config('app.demo_date')) ? [] : ['throttle:10,1'])
         ->name('password.forgot');
 });
 
@@ -128,10 +128,14 @@ Route::prefix('distribusi')
         Route::get('/riwayat', DistribusiRiwayatController::class)->name('riwayat.index');
     });
 
-// Unduh dokumen bukti pengiriman (terotorisasi lintas peran terkait)
+// Unduh dokumen bukti pengiriman & cetak Surat Jalan (terotorisasi lintas peran terkait)
 Route::middleware(['auth', 'akun-aktif', 'wajib-ganti-sandi', 'batas-sesi'])
-    ->get('/distribusi/dokumen/{document}', [DistribusiPengirimanController::class, 'downloadDocument'])
-    ->name('distribusi.dokumen.download');
+    ->group(function () {
+        Route::get('/distribusi/dokumen/{document}', [DistribusiPengirimanController::class, 'downloadDocument'])
+            ->name('distribusi.dokumen.download');
+        Route::get('/distribusi/surat-jalan/{route}', [DistribusiPengirimanController::class, 'printWaybill'])
+            ->name('distribusi.surat-jalan.pdf');
+    });
 
 // Grup Rute Asisten Lapangan (Aslap)
 Route::prefix('aslap')

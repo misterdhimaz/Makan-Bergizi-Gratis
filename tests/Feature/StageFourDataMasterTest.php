@@ -27,7 +27,7 @@ class StageFourDataMasterTest extends TestCase
         parent::setUp();
         $this->seed(RekagiziAdminSeeder::class);
 
-        $this->admin = User::where('username', 'arief.mahendra')->firstOrFail();
+        $this->admin = User::where('username', 'admin@selayur.com')->firstOrFail();
         $this->admin->forceFill([
             'password' => Hash::make('AmanAdmin2026'),
             'must_change_password' => false,

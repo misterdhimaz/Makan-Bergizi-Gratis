@@ -12,7 +12,10 @@ enum DeliveryStatus: string
 
     public function label(): string
     {
-        return $this->value;
+        return match ($this) {
+            self::TIBA => 'Terkirim',
+            default => $this->value,
+        };
     }
 
     public function badgeVariant(): string

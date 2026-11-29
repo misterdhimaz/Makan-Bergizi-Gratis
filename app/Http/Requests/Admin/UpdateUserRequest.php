@@ -28,7 +28,7 @@ class UpdateUserRequest extends FormRequest
                 'required',
                 'string',
                 'max:80',
-                'regex:/^[A-Za-z0-9._-]+$/',
+                'regex:/^[A-Za-z0-9._@-]+$/',
                 Rule::unique('users', 'username')->ignore($user->id),
             ],
             'email' => [
@@ -67,7 +67,7 @@ class UpdateUserRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'username.regex' => 'Username hanya boleh berisi huruf, angka, titik, underscore, atau tanda hubung.',
+            'username.regex' => 'Username hanya boleh berisi huruf, angka, titik, underscore, tanda hubung, atau @.',
         ];
     }
 }

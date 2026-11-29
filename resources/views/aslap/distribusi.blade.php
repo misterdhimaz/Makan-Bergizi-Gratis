@@ -28,9 +28,15 @@
                             · Estimasi Tiba: <strong class="font-mono">{{ $route->scheduled_arrival_time ?? '-' }}</strong>
                         </p>
                     </div>
-                    <span class="self-start px-md py-xs rounded-full text-micro bg-surface-subtle border border-border-soft text-ink">
-                        {{ $route->status->label() }}
-                    </span>
+                    <div class="flex items-center gap-sm self-start">
+                        <a href="{{ route('distribusi.surat-jalan.pdf', $route) }}" class="min-h-[44px] px-md inline-flex items-center gap-xs rounded-full bg-surface-subtle border border-border-soft font-body text-label-sm text-ink hover:bg-surface-muted">
+                            <span class="material-symbols-outlined text-card-title" aria-hidden="true">print</span>
+                            <span>Cetak Surat Jalan</span>
+                        </a>
+                        <span class="px-md py-xs rounded-full text-micro bg-surface-subtle border border-border-soft text-ink">
+                            {{ $route->status->label() }}
+                        </span>
+                    </div>
                 </div>
 
                 @if($isEditable)

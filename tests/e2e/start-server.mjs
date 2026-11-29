@@ -38,7 +38,7 @@ $app->make(Illuminate\\Contracts\\Console\\Kernel::class)->bootstrap();
 $adminPw = getenv('E2E_ADMIN_PASSWORD');
 $tempPw = getenv('E2E_TEMP_PASSWORD');
 
-$admin = App\\Models\\User::where('username', 'arief.mahendra')->firstOrFail();
+$admin = App\\Models\\User::where('username', 'admin@selayur.com')->firstOrFail();
 $admin->forceFill([
     'password' => Illuminate\\Support\\Facades\\Hash::make($adminPw),
     'must_change_password' => false,
@@ -46,7 +46,7 @@ $admin->forceFill([
     'locked_until' => null,
 ])->saveQuietly();
 
-$firstLogin = App\\Models\\User::where('username', 'nadia.putri')->firstOrFail();
+$firstLogin = App\\Models\\User::where('username', 'ahligizi@selayur.com')->firstOrFail();
 $firstLogin->forceFill([
     'password' => Illuminate\\Support\\Facades\\Hash::make($tempPw),
     'must_change_password' => true,
@@ -61,7 +61,7 @@ $inactive->forceFill([
     'is_active' => false,
 ])->saveQuietly();
 
-$guruPic = App\\Models\\User::where('username', 'rina.marlina')->firstOrFail();
+$guruPic = App\\Models\\User::where('username', 'alfalah@selayur.com')->firstOrFail();
 $guruPic->forceFill([
     'password' => Illuminate\\Support\\Facades\\Hash::make($tempPw),
     'must_change_password' => false,
@@ -69,7 +69,7 @@ $guruPic->forceFill([
     'locked_until' => null,
 ])->saveQuietly();
 
-$akuntan = App\\Models\\User::where('username', 'rizky.pratama')->firstOrFail();
+$akuntan = App\\Models\\User::where('username', 'akuntan@selayur.com')->firstOrFail();
 $akuntan->forceFill([
     'password' => Illuminate\\Support\\Facades\\Hash::make($tempPw),
     'must_change_password' => false,

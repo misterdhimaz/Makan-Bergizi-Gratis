@@ -135,7 +135,7 @@
                 @foreach($obstacles as $obs)
                     <article class="p-md rounded-lg bg-surface-subtle border border-border-soft flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
                         <div>
-                            <span class="font-mono text-micro text-ink-muted">{{ $obs->obstacle_date?->translatedFormat('j M Y') }} · Dicatat {{ $obs->recorder?->name ?? '-' }}</span>
+                            <span class="font-mono text-micro text-ink-muted">{{ $obs->operational_date?->translatedFormat('j M Y') }} · Dicatat {{ $obs->reporter?->name ?? '-' }}</span>
                             <p class="font-body text-body-md text-ink mt-xs">{{ $obs->description }}</p>
                         </div>
                         <span class="self-start px-sm py-0.5 rounded-full text-micro {{ $obs->status === 'terbuka' ? 'bg-alert-soft text-on-alert-soft' : 'bg-success-soft text-on-success-soft' }}">

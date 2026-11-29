@@ -6,6 +6,7 @@ use App\Enums\DeliveryStatus;
 use App\Enums\UserRole;
 use App\Models\BeneficiaryInstitution;
 use App\Models\ComplaintTicket;
+use App\Models\DeliveryDocument;
 use App\Models\DeliveryRoute;
 use App\Models\Location;
 use App\Models\User;
@@ -30,7 +31,7 @@ class GuruPicModuleTest extends TestCase
 
         $this->seed([RekagiziAdminSeeder::class, AhliGiziSeeder::class, GuruPicSeeder::class, CanonicalAlignmentSeeder::class]);
 
-        $this->guruPic = User::where('username', 'rina.marlina')->firstOrFail();
+        $this->guruPic = User::where('username', 'alfalah@selayur.com')->firstOrFail();
         $this->guruPic->forceFill(['must_change_password' => false])->saveQuietly();
     }
 
@@ -78,11 +79,48 @@ class GuruPicModuleTest extends TestCase
 
     public function test_confirmation_and_organoleptic_validation_and_save(): void
     {
+        Storage::fake('local');
+
+        $route = DeliveryRoute::where('location_id', $this->guruPic->location_id)
+            ->orderByDesc('operational_date')
+            ->firstOrFail();
+
         $this->actingAs($this->guruPic)
             ->get(route('guru-pic.confirmation.index'))
             ->assertOk()
             ->assertSee('Konfirmasi Jumlah', false)
             ->assertSee('Formulir Uji Organoleptik Digital', false);
+
+        // Tanpa bukti dokumen dari Tim Distribusi, verifikasi akhir ditolak
+        $this->actingAs($this->guruPic)
+            ->post(route('guru-pic.confirmation.store'), [
+                'confirmed_portions' => 350,
+                'arrival_time' => '08:00',
+                'packaging_condition' => 'baik',
+                'organoleptic_taste' => 'normal',
+                'organoleptic_aroma' => 'normal',
+                'organoleptic_texture' => 'normal',
+                'organoleptic_color' => 'normal',
+            ])
+            ->assertSessionHasErrors('confirmed_portions');
+
+        // Lampirkan bukti dokumen Surat Jalan & set status Terkirim (Tiba)
+        $route->update(['status' => DeliveryStatus::TIBA]);
+        $proofPath = UploadedFile::fake()->image('surat-jalan.jpg', 200, 200)->store('delivery-documents/'.$route->id, 'local');
+        $doc = DeliveryDocument::create([
+            'delivery_route_id' => $route->id,
+            'document_type' => DeliveryDocument::TYPE_SURAT_JALAN,
+            'path' => $proofPath,
+            'original_name' => 'surat-jalan.jpg',
+            'mime' => 'image/jpeg',
+            'size' => 1024,
+            'uploaded_by' => $this->guruPic->id,
+        ]);
+
+        // Guru PIC dapat mengunduh bukti untuk lokasinya sendiri
+        $this->actingAs($this->guruPic)
+            ->get(route('distribusi.dokumen.download', $doc))
+            ->assertOk();
 
         // Melebihi porsi dikirim (350) harus ditolak
         $this->actingAs($this->guruPic)
@@ -106,6 +144,20 @@ class GuruPicModuleTest extends TestCase
             ])
             ->assertSessionHasErrors(['organoleptic_taste', 'organoleptic_aroma', 'organoleptic_texture', 'organoleptic_color']);
 
+        // Jika ada selisih porsi, catatan kendala wajib diisi
+        $this->actingAs($this->guruPic)
+            ->post(route('guru-pic.confirmation.store'), [
+                'confirmed_portions' => 340,
+                'arrival_time' => '08:00',
+                'packaging_condition' => 'baik',
+                'notes' => '',
+                'organoleptic_taste' => 'normal',
+                'organoleptic_aroma' => 'normal',
+                'organoleptic_texture' => 'normal',
+                'organoleptic_color' => 'normal',
+            ])
+            ->assertSessionHasErrors('notes');
+
         // Simpan valid (350 porsi, 08:00, baik, semua normal)
         $this->actingAs($this->guruPic)
             ->post(route('guru-pic.confirmation.store'), [
@@ -121,9 +173,7 @@ class GuruPicModuleTest extends TestCase
             ->assertRedirect(route('guru-pic.confirmation.index'))
             ->assertSessionHas('success');
 
-        $route = DeliveryRoute::where('location_id', $this->guruPic->location_id)
-            ->orderByDesc('operational_date')
-            ->firstOrFail();
+        $route->refresh();
 
         $this->assertSame(350, $route->confirmed_portions);
         $this->assertSame('Layak', $route->organoleptic_status);

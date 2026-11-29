@@ -11,6 +11,7 @@ use App\Models\Location;
 use App\Services\AuditLogService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ConfirmationController extends Controller
@@ -23,16 +24,20 @@ class ConfirmationController extends Controller
         $today = now('Asia/Jakarta')->toDateString();
 
         $route = $location
-            ? (DeliveryRoute::with(['courier', 'location'])
+            ? (DeliveryRoute::with(['courier', 'location', 'documents'])
                 ->where('location_id', $location->id)
                 ->whereDate('operational_date', $today)
                 ->latest('id')
                 ->first()
-                ?? DeliveryRoute::with(['courier', 'location'])
+                ?? DeliveryRoute::with(['courier', 'location', 'documents'])
                     ->where('location_id', $location->id)
                     ->orderByDesc('operational_date')
                     ->first())
             : null;
+
+        $hasDeliveryProof = $route !== null
+            && in_array($route->status, [DeliveryStatus::TIBA, DeliveryStatus::DITERIMA, DeliveryStatus::BERMASALAH], true)
+            && $route->documents->isNotEmpty();
 
         $todayMenu = DailyMenu::query()
             ->whereDate('operational_date', $today)
@@ -45,6 +50,7 @@ class ConfirmationController extends Controller
             'location' => $location,
             'route' => $route,
             'todayMenu' => $todayMenu,
+            'hasDeliveryProof' => $hasDeliveryProof,
         ]);
     }
 
@@ -60,15 +66,26 @@ class ConfirmationController extends Controller
         $today = now('Asia/Jakarta')->toDateString();
 
         $route = DeliveryRoute::query()
+            ->with('documents')
             ->where('location_id', $location->id)
             ->whereDate('operational_date', $today)
             ->latest('id')
             ->first()
             ?? DeliveryRoute::query()
+                ->with('documents')
                 ->where('location_id', $location->id)
                 ->orderByDesc('operational_date')
                 ->orderByDesc('id')
                 ->firstOrFail();
+
+        $hasDeliveryProof = in_array($route->status, [DeliveryStatus::TIBA, DeliveryStatus::DITERIMA, DeliveryStatus::BERMASALAH], true)
+            && $route->documents->isNotEmpty();
+
+        if (! $hasDeliveryProof) {
+            throw ValidationException::withMessages([
+                'confirmed_portions' => 'Verifikasi akhir baru dapat dilakukan setelah Tim Distribusi menandai pengiriman Terkirim dan mengunggah bukti Surat Jalan & BAST.',
+            ]);
+        }
 
         $maxPortions = max(1, (int) ($route->dispatched_portions ?: $location->target_portions ?: 250));
 
@@ -112,6 +129,12 @@ class ConfirmationController extends Controller
         $hasIssue = (int) $validated['confirmed_portions'] < $maxPortions
             || $validated['packaging_condition'] !== 'baik'
             || $organolepticStatus !== 'Layak';
+
+        if ($hasIssue && blank($validated['notes'] ?? null)) {
+            throw ValidationException::withMessages([
+                'notes' => 'Catatan kendala wajib diisi apabila terdapat selisih porsi atau ketidaksesuaian kemasan/organoleptik.',
+            ]);
+        }
 
         $oldValues = [
             'confirmed_portions' => $route->confirmed_portions,

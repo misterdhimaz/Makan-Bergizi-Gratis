@@ -103,7 +103,7 @@ class MenuPlanningController extends Controller
             'approval_notes' => 'Ahli Gizi: Belum diajukan',
             'notes' => $validated['notes'] ?? null,
             'status_history_json' => [[
-                'title' => 'Draf Dibuat · Ahli Gizi ('.($actor?->name ?? 'Nadia Putri').')',
+                'title' => 'Draf Dibuat · Ahli Gizi ('.($actor?->name ?? 'Ahli Gizi').')',
                 'note' => $validated['notes'] ?? 'Belum diajukan ke Akuntan.',
                 'at' => now('Asia/Jakarta')->format('d M Y · H:i').' WIB',
                 'tone' => 'neutral',
@@ -149,7 +149,7 @@ class MenuPlanningController extends Controller
 
         $history = is_array($dailyMenu->status_history_json) ? $dailyMenu->status_history_json : [];
         array_unshift($history, [
-            'title' => ($submitAction === 'submit' ? 'Diajukan Ulang' : 'Draf Diperbarui').' · Ahli Gizi ('.($actor?->name ?? 'Nadia Putri').')',
+            'title' => ($submitAction === 'submit' ? 'Diajukan Ulang' : 'Draf Diperbarui').' · Ahli Gizi ('.($actor?->name ?? 'Ahli Gizi').')',
             'note' => $validated['notes'] ?? null,
             'at' => now('Asia/Jakarta')->format('d M Y · H:i').' WIB',
             'tone' => 'neutral',

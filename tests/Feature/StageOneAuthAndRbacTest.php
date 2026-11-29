@@ -36,11 +36,14 @@ class StageOneAuthAndRbacTest extends TestCase
 
     public function test_inactive_user_cannot_login_and_writes_audit_log(): void
     {
-        $inactive = User::where('username', 'rina.safitri')->firstOrFail();
-        $inactive->forceFill(['password' => Hash::make('Rahasia123')])->saveQuietly();
+        $inactive = User::where('username', 'alfalah@selayur.com')->firstOrFail();
+        $inactive->forceFill([
+            'is_active' => false,
+            'password' => Hash::make('Rahasia123'),
+        ])->saveQuietly();
 
         $response = $this->post(route('login.post'), [
-            'username' => 'rina.safitri',
+            'username' => 'alfalah@selayur.com',
             'password' => 'Rahasia123',
         ]);
 
@@ -48,7 +51,7 @@ class StageOneAuthAndRbacTest extends TestCase
         $this->assertGuest();
         $this->assertDatabaseHas('audit_logs', [
             'action' => 'login_gagal',
-            'target' => 'rina.safitri',
+            'target' => 'alfalah@selayur.com',
         ]);
     }
 
@@ -57,7 +60,7 @@ class StageOneAuthAndRbacTest extends TestCase
         SystemSetting::where('key', 'max_failed_login_attempts')->update(['value' => '3']);
         SystemSetting::where('key', 'account_lock_duration_minutes')->update(['value' => '20']);
 
-        $user = User::where('username', 'arief.mahendra')->firstOrFail();
+        $user = User::where('username', 'admin@selayur.com')->firstOrFail();
         $user->forceFill([
             'password' => Hash::make('Benar1234'),
             'must_change_password' => false,
@@ -65,7 +68,7 @@ class StageOneAuthAndRbacTest extends TestCase
 
         for ($i = 0; $i < 3; $i++) {
             $this->post(route('login.post'), [
-                'username' => 'arief.mahendra',
+                'username' => 'admin@selayur.com',
                 'password' => 'SalahTerus',
             ]);
         }
@@ -76,7 +79,7 @@ class StageOneAuthAndRbacTest extends TestCase
 
         // Meski sandi benar, tetap ditolak selama terkunci
         $lockedResponse = $this->post(route('login.post'), [
-            'username' => 'arief.mahendra',
+            'username' => 'admin@selayur.com',
             'password' => 'Benar1234',
         ]);
         $lockedResponse->assertSessionHas('auth_status_type', 'locked');
@@ -87,7 +90,7 @@ class StageOneAuthAndRbacTest extends TestCase
     {
         SystemSetting::where('key', 'session_idle_timeout_minutes')->update(['value' => '15']);
 
-        $admin = User::where('username', 'arief.mahendra')->firstOrFail();
+        $admin = User::where('username', 'admin@selayur.com')->firstOrFail();
         $admin->forceFill(['must_change_password' => false])->saveQuietly();
 
         $this->actingAs($admin)
@@ -102,25 +105,25 @@ class StageOneAuthAndRbacTest extends TestCase
     public function test_forgot_password_saves_request_and_records_audit_log(): void
     {
         $response = $this->post(route('password.forgot'), [
-            'identifier' => 'arief.mahendra',
+            'identifier' => 'admin@selayur.com',
             'reason' => 'Lupa kata sandi',
         ]);
 
         $response->assertRedirect(route('login.show'));
         $this->assertDatabaseHas('password_reset_requests', [
-            'identifier' => 'arief.mahendra',
+            'identifier' => 'admin@selayur.com',
             'reason' => 'Lupa kata sandi',
             'status' => 'pending',
         ]);
         $this->assertDatabaseHas('audit_logs', [
             'action' => 'lupa_sandi',
-            'target' => 'arief.mahendra',
+            'target' => 'admin@selayur.com',
         ]);
     }
 
     public function test_first_login_requires_password_change_and_enforces_policy(): void
     {
-        $admin = User::where('username', 'arief.mahendra')->firstOrFail();
+        $admin = User::where('username', 'admin@selayur.com')->firstOrFail();
         $admin->forceFill([
             'password' => Hash::make('Sementara1'),
             'must_change_password' => true,
@@ -128,7 +131,7 @@ class StageOneAuthAndRbacTest extends TestCase
         ])->saveQuietly();
 
         $loginResp = $this->post(route('login.post'), [
-            'username' => 'arief.mahendra',
+            'username' => 'admin@selayur.com',
             'password' => 'Sementara1',
         ]);
 
@@ -162,7 +165,7 @@ class StageOneAuthAndRbacTest extends TestCase
 
     public function test_admin_cannot_write_to_operational_modules_and_non_admin_cannot_open_admin_routes(): void
     {
-        $admin = User::where('username', 'arief.mahendra')->firstOrFail();
+        $admin = User::where('username', 'admin@selayur.com')->firstOrFail();
         $admin->forceFill(['must_change_password' => false])->saveQuietly();
 
         $this->actingAs($admin)

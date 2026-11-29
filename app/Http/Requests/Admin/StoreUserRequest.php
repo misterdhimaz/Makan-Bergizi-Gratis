@@ -20,7 +20,7 @@ class StoreUserRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'username' => ['required', 'string', 'max:80', 'regex:/^[A-Za-z0-9._-]+$/', 'unique:users,username'],
+            'username' => ['required', 'string', 'max:80', 'regex:/^[A-Za-z0-9._@-]+$/', 'unique:users,username'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'role' => ['required', Rule::enum(UserRole::class)],
             'location_id' => [
@@ -52,7 +52,7 @@ class StoreUserRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'username.regex' => 'Username hanya boleh berisi huruf, angka, titik, underscore, atau tanda hubung.',
+            'username.regex' => 'Username hanya boleh berisi huruf, angka, titik, underscore, tanda hubung, atau @.',
         ];
     }
 }

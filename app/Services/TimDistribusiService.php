@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\DeliveryStatus;
+use App\Enums\UserRole;
 use App\Models\DeliveryDocument;
 use App\Models\DeliveryRoute;
 use App\Models\DeliveryStatusLog;
@@ -50,7 +51,11 @@ class TimDistribusiService
         );
         $totalTarget = (int) $routesToday->sum('dispatched_portions');
 
-        $aslap = User::where('username', 'bima.santoso')->first();
+        $aslap = User::query()
+            ->where('role', UserRole::ASISTEN_LAPANGAN->value)
+            ->where('is_active', true)
+            ->orderBy('id')
+            ->first();
 
         return [
             'today_label' => $today->translatedFormat('l, j M Y'),
@@ -66,7 +71,9 @@ class TimDistribusiService
     }
 
     /**
-     * Update status pengiriman (hanya Disiapkan -> Berangkat atau Berangkat -> Tiba) dan unggah bukti opsional.
+     * Update status pengiriman (hanya Disiapkan -> Berangkat atau Berangkat -> Tiba/Terkirim) dan simpan bukti dokumen.
+     *
+     * @param  array<string, UploadedFile|null>  $documents
      */
     public function updateDelivery(
         DeliveryRoute $route,
@@ -76,7 +83,7 @@ class TimDistribusiService
         ?string $recipientName,
         ?Carbon $eventTime,
         ?string $fieldNotes,
-        ?UploadedFile $document = null,
+        array $documents = [],
     ): DeliveryRoute {
         $nextStatus = DeliveryStatus::from($targetStatus);
 
@@ -84,7 +91,7 @@ class TimDistribusiService
             abort(403, 'Status Diterima hanya dapat ditetapkan melalui konfirmasi Guru PIC.');
         }
 
-        return DB::transaction(function () use ($route, $actor, $nextStatus, $portions, $recipientName, $eventTime, $fieldNotes, $document) {
+        return DB::transaction(function () use ($route, $actor, $nextStatus, $portions, $recipientName, $eventTime, $fieldNotes, $documents) {
             $locked = DeliveryRoute::query()->whereKey($route->id)->lockForUpdate()->firstOrFail();
             $current = $locked->status;
 
@@ -121,10 +128,15 @@ class TimDistribusiService
                 ])->save();
             }
 
-            if ($document) {
+            foreach ($documents as $docType => $document) {
+                if (! $document instanceof UploadedFile) {
+                    continue;
+                }
+
                 $path = $document->store('delivery-documents/'.$locked->id, 'local');
                 DeliveryDocument::create([
                     'delivery_route_id' => $locked->id,
+                    'document_type' => $docType,
                     'path' => $path,
                     'original_name' => $document->getClientOriginalName(),
                     'mime' => $document->getMimeType() ?? 'application/octet-stream',

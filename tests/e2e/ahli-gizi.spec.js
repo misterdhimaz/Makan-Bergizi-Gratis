@@ -11,14 +11,14 @@ function getTempPassword() {
 async function loginAsAhliGizi(page) {
     const newPassword = 'NadiaBaru2026!';
     await page.goto('/login');
-    await page.fill('input[name="username"]', 'nadia.putri');
+    await page.fill('input[name="username"]', 'ahligizi@selayur.com');
     await page.fill('input[name="password"]', newPassword);
     await page.click('button[type="submit"]');
     await page.waitForLoadState('networkidle');
 
     if (page.url().includes('/login')) {
         const tempPassword = getTempPassword();
-        await page.fill('input[name="username"]', 'nadia.putri');
+        await page.fill('input[name="username"]', 'ahligizi@selayur.com');
         await page.fill('input[name="password"]', tempPassword);
         await page.click('button[type="submit"]');
         await page.waitForURL('**/ganti-sandi');

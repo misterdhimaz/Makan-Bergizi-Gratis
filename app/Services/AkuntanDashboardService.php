@@ -32,8 +32,9 @@ class AkuntanDashboardService
      */
     public function build(User $user, ?Carbon $windowStart = null, ?Carbon $windowEnd = null): array
     {
-        $windowStart ??= Carbon::parse('2026-11-26', 'Asia/Jakarta')->startOfDay();
-        $windowEnd ??= Carbon::parse('2026-12-01', 'Asia/Jakarta')->endOfDay();
+        $today = now('Asia/Jakarta');
+        $windowStart ??= $today->copy()->startOfDay()->subDays(2);
+        $windowEnd ??= $today->copy()->endOfDay()->addDays(5);
 
         $menusInWindow = DailyMenu::query()
             ->with([

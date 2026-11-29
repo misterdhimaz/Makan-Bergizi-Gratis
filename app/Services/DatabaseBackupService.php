@@ -191,22 +191,34 @@ class DatabaseBackupService
                 $username = (string) ($connection['username'] ?? 'root');
                 $password = (string) ($connection['password'] ?? '');
 
-                $sql = (string) Storage::disk($backup->disk)->get($backup->path);
-
-                // Pengaman tambahan: tolak/bersihkan jika ada perintah yang menyentuh audit_logs atau system_backups
-                if (preg_match('/DROP\s+TABLE\s+IF\s+EXISTS\s+`?(audit_logs|system_backups)`?/i', $sql) === 1) {
-                    throw new RuntimeException('Berkas backup mengandung definisi tabel yang dilindungi.');
+                $absolutePath = Storage::disk($backup->disk)->path($backup->path);
+                $stream = fopen($absolutePath, 'rb');
+                if ($stream === false) {
+                    throw new RuntimeException('Berkas backup tidak dapat dibuka untuk pemulihan.');
                 }
 
-                $result = Process::env($this->buildProcessEnv($password))
-                    ->input($sql)
-                    ->run([
-                        $mysql,
-                        '--host='.$host,
-                        '--port='.$port,
-                        '--user='.$username,
-                        $database,
-                    ]);
+                try {
+                    // Pengaman tambahan: tolak jika ada perintah yang menyentuh audit_logs atau system_backups
+                    while (($line = fgets($stream)) !== false) {
+                        if (preg_match('/DROP\s+TABLE\s+IF\s+EXISTS\s+`?(audit_logs|system_backups)`?/i', $line) === 1) {
+                            throw new RuntimeException('Berkas backup mengandung definisi tabel yang dilindungi.');
+                        }
+                    }
+
+                    rewind($stream);
+
+                    $result = Process::env($this->buildProcessEnv($password))
+                        ->input($stream)
+                        ->run([
+                            $mysql,
+                            '--host='.$host,
+                            '--port='.$port,
+                            '--user='.$username,
+                            $database,
+                        ]);
+                } finally {
+                    fclose($stream);
+                }
 
                 if ($result->failed()) {
                     Log::error('Restore mysql gagal', [

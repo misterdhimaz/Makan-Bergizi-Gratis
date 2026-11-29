@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\DeliveryStatus;
 use App\Enums\MenuStatus;
+use App\Enums\UserRole;
 use App\Models\ComplaintHistory;
 use App\Models\ComplaintTicket;
 use App\Models\DailyMenu;
@@ -249,11 +250,18 @@ class AslapService
         }
 
         $locations = Location::query()->where('is_active', true)->orderBy('code')->get();
+        $couriers = User::query()
+            ->where('role', UserRole::TIM_DISTRIBUSI->value)
+            ->where('is_active', true)
+            ->orderBy('id')
+            ->get();
         $created = 0;
-        $couriers = ['Pak Andi', 'Pak Budi', 'Pak Candra', 'Pak Gunawan', 'Pak Dedi', 'Pak Eko', 'Pak Fajar'];
-        $plates = ['BG 8101 KL', 'BG 8104 KL', 'BG 8107 KL', 'BG 8123 KL', 'BG 8112 KL', 'BG 8115 KL', 'BG 8119 KL'];
 
-        DB::transaction(function () use ($date, $locations, &$created, $couriers, $plates, $actor) {
+        DB::transaction(function () use ($date, $locations, $couriers, &$created, $actor) {
+            $nextSeq = DeliveryRoute::query()
+                ->whereDate('operational_date', $date->toDateString())
+                ->count();
+
             foreach ($locations as $idx => $loc) {
                 $exists = DeliveryRoute::query()
                     ->whereDate('operational_date', $date->toDateString())
@@ -264,16 +272,20 @@ class AslapService
                     continue;
                 }
 
-                $seq = str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT);
+                $nextSeq++;
+                $seq = str_pad((string) $nextSeq, 2, '0', STR_PAD_LEFT);
+                $courier = $couriers->isNotEmpty() ? $couriers[$idx % $couriers->count()] : null;
+
                 DeliveryRoute::create([
                     'waybill_number' => 'DST-'.$date->format('Ymd').'-'.$seq,
                     'operational_date' => $date->toDateString(),
-                    'kelompok_rute' => 'Rute '.($idx + 1),
+                    'kelompok_rute' => 'Rute '.$nextSeq,
                     'location_id' => $loc->id,
                     'status' => DeliveryStatus::DISIAPKAN,
                     'dispatched_portions' => $loc->target_portions,
-                    'courier_name' => $couriers[$idx % count($couriers)],
-                    'vehicle_plate' => $plates[$idx % count($plates)],
+                    'courier_id' => $courier?->id,
+                    'courier_name' => $courier?->name ?? 'Tim Distribusi',
+                    'vehicle_plate' => '-',
                     'planned_departure_time' => '07:35',
                     'scheduled_arrival_time' => '08:05',
                 ]);

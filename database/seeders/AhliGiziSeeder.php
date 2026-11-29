@@ -28,11 +28,11 @@ class AhliGiziSeeder extends Seeder
             $now = now('Asia/Jakarta');
             $today = $now->toDateString();
 
-            $nadia = User::where('username', 'nadia.putri')->first();
-            $hendra = User::where('username', 'hendra.wijaya')->first();
-            $rizky = User::where('username', 'rizky.pratama')->first();
-            $bima = User::where('username', 'bima.santoso')->first();
-            $ahmad = User::where('username', 'ahmad.fauzi')->first();
+            $nadia = User::where('username', 'ahligizi@selayur.com')->first();
+            $hendra = User::where('username', 'kepaladapur@selayur.com')->first();
+            $rizky = User::where('username', 'akuntan@selayur.com')->first();
+            $bima = User::where('username', 'aslap@selayur.com')->first();
+            $ahmad = User::where('username', 'alfalah@selayur.com')->first();
 
             if (! $nadia || ! $hendra || ! $rizky || ! $bima) {
                 return;

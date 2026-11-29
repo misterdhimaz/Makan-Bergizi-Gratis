@@ -10,7 +10,7 @@ function getTempPassword() {
 
 async function loginAsAkuntan(page) {
     await page.goto('/login');
-    await page.fill('input[name="username"]', 'rizky.pratama');
+    await page.fill('input[name="username"]', 'akuntan@selayur.com');
     await page.fill('input[name="password"]', getTempPassword());
     await page.click('button[type="submit"]');
     await page.waitForURL('**/akuntan/dashboard');

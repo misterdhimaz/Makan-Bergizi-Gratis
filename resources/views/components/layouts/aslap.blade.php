@@ -39,8 +39,8 @@
 
         <aside
             id="sidebar"
-            :class="{'!flex fixed inset-y-0 left-0 z-50 w-72 rounded-none sm:rounded-r-xl shadow-2xl h-screen overflow-y-auto': mobileSidebarOpen}"
-            class="hidden lg:flex lg:flex-col lg:w-64 bg-surface rounded-xl p-lg justify-between shrink-0 border border-border-soft lg:h-full lg:overflow-y-auto print:hidden"
+            :class="{'!flex fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] !rounded-none sm:!rounded-r-xl shadow-2xl h-screen overflow-y-auto': mobileSidebarOpen}"
+            class="hidden flex-col lg:flex lg:w-64 bg-surface rounded-xl p-lg justify-between gap-lg shrink-0 border border-border-soft lg:h-full lg:overflow-y-auto overflow-x-hidden print:hidden"
         >
             <div class="flex flex-col gap-lg">
                 <div class="flex items-center justify-between px-xs">

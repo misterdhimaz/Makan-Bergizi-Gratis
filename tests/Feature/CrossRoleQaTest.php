@@ -17,10 +17,10 @@ class CrossRoleQaTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
 
-        $kepalaDapur = User::where('username', 'hendra.wijaya')->firstOrFail();
-        $aslap = User::where('username', 'bima.santoso')->firstOrFail();
-        $distribusi = User::where('username', 'fajar.nugroho')->firstOrFail();
-        $guruPic = User::where('username', 'rina.marlina')->firstOrFail();
+        $kepalaDapur = User::where('username', 'kepaladapur@selayur.com')->firstOrFail();
+        $aslap = User::where('username', 'aslap@selayur.com')->firstOrFail();
+        $distribusi = User::where('username', 'distribusi@selayur.com')->firstOrFail();
+        $guruPic = User::where('username', 'alfalah@selayur.com')->firstOrFail();
 
         // 1. Buka dashboard ketiga role pada seed awal
         $this->actingAs($kepalaDapur)->get(route('kepala-dapur.dashboard'))->assertOk()->assertSee('318', false);

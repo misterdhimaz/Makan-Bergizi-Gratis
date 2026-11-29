@@ -10,7 +10,7 @@ function getTempPassword() {
 
 async function loginAsGuruPic(page) {
     await page.goto('/login');
-    await page.fill('input[name="username"]', 'rina.marlina');
+    await page.fill('input[name="username"]', 'alfalah@selayur.com');
     await page.fill('input[name="password"]', getTempPassword());
     await page.click('button[type="submit"]');
     await page.waitForURL('**/guru-pic/dashboard');
