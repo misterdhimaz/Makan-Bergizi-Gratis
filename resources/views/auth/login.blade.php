@@ -1,11 +1,11 @@
-@component('layouts.auth', ['title' => 'Masuk ke Sistem'])
+@component('layouts.auth', ['title' => 'Login'])
     <div x-data="{ showPassword: false, forgotOpen: false }" class="bg-surface rounded-xl border border-border-soft p-2xl shadow-sm flex flex-col gap-lg">
         {{-- Header Brand + Logo BGN --}}
         <div class="flex flex-col items-center text-center gap-sm">
             <img src="{{ asset('images/logo-bgn.png') }}" alt="Logo Badan Gizi Nasional" class="w-16 h-16 rounded-full object-contain">
             <div>
                 <p class="font-mono text-micro text-ink-muted uppercase tracking-wider">Badan Gizi Nasional &middot; Tim REKAGIZI</p>
-                <h1 class="font-display text-page-title text-ink mt-xs">Masuk ke Sistem</h1>
+                <h1 class="font-display text-page-title text-ink mt-xs">Login</h1>
                 <p class="font-body text-body-md text-ink-muted mt-xs">Gunakan username dan kata sandi akun REKAGIZI Anda.</p>
             </div>
         </div>
