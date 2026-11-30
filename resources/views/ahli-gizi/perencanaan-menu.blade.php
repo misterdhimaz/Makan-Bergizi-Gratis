@@ -111,7 +111,7 @@
                             @endphp
                             <tr>
                                 <td class="py-md pr-md font-mono text-label-sm text-ink whitespace-nowrap">{{ $m->operational_date?->translatedFormat('d M') }}</td>
-                                <td class="py-md px-md font-body text-card-title text-ink">{{ $m->menu_name }}</td>
+                                <td class="py-md px-md font-body text-card-title text-ink min-w-[190px]">{{ $m->menu_name }}</td>
                                 <td class="py-md px-md">
                                     @if(count($cats) >= 4)
                                         <span class="px-sm py-xs rounded-full bg-surface-subtle border border-border-soft font-body text-micro text-ink whitespace-nowrap">Semua (4)</span>
@@ -125,12 +125,12 @@
                                 </td>
                                 <td class="py-md px-md font-mono text-body-md text-ink text-right tabular-nums">{{ $fmt($m->target_portions) }}</td>
                                 <td class="py-md px-md">
-                                    <span class="inline-flex items-center gap-xs">
+                                    <div class="flex items-center gap-xs max-w-[170px]">
                                         @if($isApproved)
-                                            <span class="material-symbols-outlined text-micro text-on-success-soft" aria-hidden="true">lock</span>
+                                            <span class="material-symbols-outlined text-micro text-on-success-soft shrink-0" aria-hidden="true">lock</span>
                                         @endif
-                                        <x-badge-status :label="$badgeLabel" :variant="$badgeVariant" />
-                                    </span>
+                                        <x-badge-status :label="$badgeLabel" :variant="$badgeVariant" class="!shrink whitespace-normal leading-tight text-left" />
+                                    </div>
                                 </td>
                                 <td class="py-md px-md font-body text-micro text-ink-muted">{{ $m->approval_notes }}</td>
                                 <td class="py-md pl-md text-right whitespace-nowrap">
@@ -181,9 +181,9 @@
         </section>
 
         {{-- Panel Detail Riwayat Status (Hanya Baca) --}}
-        <section aria-label="Panel detail linimasa status menu" class="bg-surface rounded-xl p-xl border border-border-soft flex flex-col gap-md">
+        <section x-ref="detailPanel" aria-label="Panel detail linimasa status menu" class="bg-surface rounded-xl p-xl border border-border-soft flex flex-col gap-md">
             <div class="flex items-center justify-between gap-sm">
-                <h2 class="font-display text-section-title text-ink" x-text="'Detail Menu · ' + (detailMenu?.date_label || '')">Detail Menu</h2>
+                <h2 class="font-display text-section-title text-ink" x-text="'Detail Menu · ' + (detailMenu?.date_label || '') + (detailMenu?.menu_name ? ' — ' + detailMenu.menu_name : '')">Detail Menu</h2>
                 <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-surface-subtle border border-border-soft font-body text-micro text-ink-muted">
                     <span class="material-symbols-outlined text-micro" aria-hidden="true">visibility</span>
                     Hanya baca
@@ -341,7 +341,11 @@
             },
             selectDetail(id) {
                 const m = this.findMenu(id);
-                if (m) this.detailMenu = m;
+                if (!m) return;
+                this.detailMenu = m;
+                this.$nextTick(() => {
+                    this.$refs.detailPanel?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
             },
             openCreate() {
                 this.form = {

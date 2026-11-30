@@ -28,7 +28,7 @@
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
                             <div>
                                 <span class="font-mono text-label-sm text-ink-muted">{{ $menu->operational_date?->translatedFormat('l, j M Y') }}</span>
-                                <h2 class="font-display text-section-title text-ink">{{ $menu->name }}</h2>
+                                <h2 class="font-display text-section-title text-ink">{{ $menu->menu_name }}</h2>
                             </div>
                             <span class="self-start px-md py-xs rounded-full bg-success-soft text-on-success-soft font-body text-label-sm">Lolos PAGU</span>
                         </div>
@@ -37,7 +37,7 @@
                             @foreach($menu->categoryPortions as $cp)
                                 <div class="p-sm rounded-md bg-surface-subtle border border-border-soft">
                                     <span class="font-body text-micro text-ink-muted">{{ $cp->recipientCategory?->name }}</span>
-                                    <div class="font-mono text-card-title text-ink tabular-nums">{{ number_format($cp->target_portions, 0, ',', '.') }} porsi</div>
+                                    <div class="font-mono text-card-title text-ink tabular-nums">{{ number_format($cp->portion_count, 0, ',', '.') }} porsi</div>
                                 </div>
                             @endforeach
                         </div>
