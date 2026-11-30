@@ -203,4 +203,18 @@ class StageOneAuthAndRbacTest extends TestCase
             ->get(route('dashboard'))
             ->assertRedirect(route('kepala-dapur.dashboard'));
     }
+
+    public function test_authenticated_responses_include_no_store_cache_headers(): void
+    {
+        $admin = User::where('role', UserRole::ADMIN->value)->where('is_active', true)->firstOrFail();
+        $admin->forceFill(['must_change_password' => false])->saveQuietly();
+
+        $response = $this->actingAs($admin)->get(route('admin.dashboard'));
+        $response->assertOk();
+
+        $cacheControl = strtolower((string) $response->headers->get('Cache-Control', ''));
+        $this->assertStringContainsString('no-store', $cacheControl);
+        $this->assertStringContainsString('no-cache', $cacheControl);
+        $this->assertSame('no-cache', strtolower((string) $response->headers->get('Pragma', '')));
+    }
 }
