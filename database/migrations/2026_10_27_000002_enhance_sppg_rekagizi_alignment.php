@@ -2,12 +2,18 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
     public function up(): void
     {
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE beneficiary_institutions DROP CONSTRAINT IF EXISTS beneficiary_institutions_type_check');
+            DB::statement('ALTER TABLE daily_menus DROP CONSTRAINT IF EXISTS daily_menus_status_check');
+        }
+
         // 1. Tambah data kategori penerima & PIC pada tabel beneficiary_institutions, serta dukung tipe 'pesantren'
         Schema::table('beneficiary_institutions', function (Blueprint $table) {
             $table->string('type', 40)->change();

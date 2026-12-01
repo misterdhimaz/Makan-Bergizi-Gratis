@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+!.env.example
+/node_modules
+/vendor
+/storage/*.key
+/storage/logs/*
+/tests
+*.drawio
+kode_mermaid_erd.txt
+.claude
+CLAUDE.md
